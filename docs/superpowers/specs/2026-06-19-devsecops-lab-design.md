@@ -1,7 +1,7 @@
 ﻿# DevSecOps Lab Design
 
 Date: 2026-06-19
-Project path: D:\ai
+Project path: D:\ai\devsecops-lab
 
 ## Purpose
 
@@ -53,7 +53,7 @@ devsecops-lab/
   README.md
 ```
 
-`D:\ai` will be the working project folder. If the folder itself becomes the repository root, the repo name can simply be represented by the README and remote name later.
+`D:\ai` is the parent folder for multiple labs. `D:\ai\devsecops-lab` is the repository root for this DevSecOps lab.
 
 ## Applications
 
