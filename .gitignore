@@ -1,0 +1,12 @@
+node_modules/
+coverage/
+dist/
+build/
+target/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+.gitleaks-report.*
+dependency-check-report.*

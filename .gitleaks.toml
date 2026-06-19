@@ -1,0 +1,8 @@
+title = "DevSecOps Lab Gitleaks Config"
+
+[allowlist]
+description = "Allow documented fake lab placeholders so the baseline pipeline starts green."
+regexes = [
+  '''LAB_ONLY_FAKE_TOKEN_CHANGE_ME''',
+  '''lab-session-token'''
+]

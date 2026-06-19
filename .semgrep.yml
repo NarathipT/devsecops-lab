@@ -1,0 +1,12 @@
+rules:
+  - id: lab-hardcoded-demo-credentials-js
+    message: Lab-only hardcoded demo credential in JavaScript. Replace with environment-backed config in real services.
+    severity: WARNING
+    languages: [javascript]
+    pattern: "password: 'lab-password'"
+
+  - id: lab-hardcoded-demo-credentials-java
+    message: Lab-only hardcoded demo credential in Java. Replace with environment-backed config in real services.
+    severity: WARNING
+    languages: [java]
+    pattern: 'private final String password = "lab-password";'

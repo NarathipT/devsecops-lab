@@ -1,0 +1,144 @@
+name: DevSecOps Lab CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+  security-events: write
+
+env:
+  NODE_VERSION: "22"
+  JAVA_VERSION: "17"
+
+jobs:
+  build-test-node:
+    name: Build and test Node API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/node-express-api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/node-express-api/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
+
+  build-test-java:
+    name: Build and test Spring Boot API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/spring-boot-api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - name: Run tests
+        run: mvn test
+
+  secret-scan:
+    name: Secret scan with Gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  dependency-scan-node:
+    name: Dependency scan for Node
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/node-express-api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/node-express-api/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run npm audit
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+  dependency-scan-java:
+    name: Dependency scan for Java
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/spring-boot-api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - name: Run OWASP Dependency-Check
+        run: mvn org.owasp:dependency-check-maven:check
+        continue-on-error: true
+
+  sast:
+    name: SAST with Semgrep
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: .semgrep.yml
+        continue-on-error: true
+
+  container-scan:
+    name: Container scan with Trivy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build Node image
+        run: docker build -t devsecops-lab/node-express-api:ci apps/node-express-api
+      - name: Build Spring image
+        run: docker build -t devsecops-lab/spring-boot-api:ci apps/spring-boot-api
+      - name: Scan Node image
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: devsecops-lab/node-express-api:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+      - name: Scan Spring image
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          image-ref: devsecops-lab/spring-boot-api:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
