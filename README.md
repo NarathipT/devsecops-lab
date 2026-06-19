@@ -1,26 +1,26 @@
 # DevSecOps Foundation Lab
 
-A hands-on DevSecOps lab with two small APIs:
+Lab สำหรับฝึก DevSecOps แบบลงมือทำจริง โดยมี API เล็ก ๆ 2 ตัว:
 
-- `apps/node-express-api`: Node.js and Express
-- `apps/spring-boot-api`: Java 17 and Spring Boot
+- `apps/node-express-api`: Node.js และ Express
+- `apps/spring-boot-api`: Java 17 และ Spring Boot
 
-The lab is designed for learning the same security workflow across two common stacks: build, test, secret scan, dependency scan, SAST, container scan, and CI quality gates.
+เป้าหมายคือฝึก workflow เดียวกันบน 2 stack ที่พบบ่อย: build, test, secret scan, dependency scan, SAST, container scan และ CI quality gates.
 
-## Prerequisites
+## สิ่งที่ต้องมีในเครื่อง
 
 - Git
-- Node.js and npm
+- Node.js และ npm
 - Java 17
-- Maven 3.9 or later
+- Maven 3.9 ขึ้นไป
 - Docker Desktop
-- Optional local tools: Gitleaks, Semgrep, Trivy
+- เครื่องมือเสริมถ้าจะลอง scan ในเครื่อง: Gitleaks, Semgrep, Trivy
 
-On Windows PowerShell, use `npm.cmd` if `npm` is blocked by execution policy.
+บน Windows PowerShell ถ้าเรียก `npm` แล้วติด execution policy ให้ใช้ `npm.cmd` แทน.
 
-## Quick Start
+## เริ่มใช้งานเร็ว
 
-Run the Node API tests:
+รัน test ของ Node API:
 
 ```powershell
 cd apps\node-express-api
@@ -28,25 +28,25 @@ npm.cmd install
 npm.cmd test
 ```
 
-Run the Spring Boot API tests:
+รัน test ของ Spring Boot API:
 
 ```powershell
 cd apps\spring-boot-api
 .\mvnw.cmd test
 ```
 
-Run both services with Docker Compose:
+รันทั้งสอง service ด้วย Docker Compose:
 
 ```powershell
 docker compose up --build
 ```
 
-Then open:
+จากนั้นเปิดดู health endpoint:
 
 - Node health: http://localhost:3000/health
 - Spring health: http://localhost:8080/health
 
-## Lab Order
+## ลำดับการทำ Lab
 
 1. [Secret scanning](docs/labs/01-secret-scanning.md)
 2. [Dependency scanning](docs/labs/02-dependency-scanning.md)
@@ -54,11 +54,11 @@ Then open:
 4. [Container scanning](docs/labs/04-container-scanning.md)
 5. [Pipeline quality gates](docs/labs/05-pipeline-quality-gates.md)
 
-## Safety Notes
+## หมายเหตุด้านความปลอดภัย
 
-This repository contains intentionally simple lab patterns. They are fake, local-only, and documented so security tools have safe examples to inspect. Do not copy the authentication or configuration style into production code.
+Repo นี้มี pattern ที่ตั้งใจทำให้เรียบง่ายและมีจุดเสี่ยงแบบควบคุมได้ เพื่อให้ security tool มีตัวอย่างที่ปลอดภัยสำหรับการเรียนรู้ ค่า secret ทั้งหมดเป็นของปลอมและใช้สำหรับ lab เท่านั้น ห้ามนำรูปแบบ authentication หรือ config ใน lab นี้ไปใช้กับ production ตรง ๆ.
 
-## Useful Commands
+## คำสั่งที่ใช้บ่อย
 
 ```powershell
 # Node

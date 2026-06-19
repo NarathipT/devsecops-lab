@@ -1,40 +1,40 @@
 # Lab 03: SAST
 
-## Goal
+## เป้าหมาย
 
-Learn how static application security testing detects risky source-code patterns before runtime.
+เรียนรู้ว่า Static Application Security Testing ตรวจจับ pattern เสี่ยงใน source code ก่อน runtime ได้อย่างไร.
 
-## Tool
+## เครื่องมือที่ใช้
 
-This lab uses Semgrep with local rules in `.semgrep.yml`.
+Lab นี้ใช้ Semgrep พร้อม local rules ใน `.semgrep.yml`.
 
-## Guided Exercise
+## ขั้นตอนทำตาม
 
-Install Semgrep if needed, then run:
+ถ้ายังไม่มี Semgrep ให้ติดตั้งก่อน จากนั้นรัน:
 
 ```powershell
 semgrep scan --config .semgrep.yml
 ```
 
-Review findings in:
+ดู finding ที่เกี่ยวข้องกับไฟล์เหล่านี้:
 
 - `apps/node-express-api/src/config.js`
 - `apps/spring-boot-api/src/main/java/lab/devsecops/config/LabSecurityProperties.java`
 
-## Expected Result
+## ผลลัพธ์ที่ควรเห็น
 
-Semgrep flags the hardcoded demo password patterns. These are intentionally simple lab examples and are not production-safe authentication.
+Semgrep จะ flag pattern ของ hardcoded demo password ตัวอย่างเหล่านี้ตั้งใจทำให้ง่ายสำหรับ lab และไม่ใช่รูปแบบ authentication ที่ปลอดภัยสำหรับ production.
 
 ## Challenge
 
-Refactor both services so the demo password comes from an environment variable named `LAB_DEMO_PASSWORD`, then update `.semgrep.yml` so it no longer matches the fixed string.
+Refactor ทั้งสอง service ให้ demo password อ่านจาก environment variable ชื่อ `LAB_DEMO_PASSWORD` แล้วปรับ `.semgrep.yml` ไม่ให้ match fixed string เดิม.
 
-## Fix Explanation
+## แนวทางแก้
 
-SAST rules should describe risky patterns clearly and avoid noisy matches. For this lab, the rule is intentionally narrow. Real rules often use framework-aware patterns and team-specific allowlists.
+SAST rule ที่ดีควรอธิบาย risky pattern ได้ชัดและลด false positive ให้มากที่สุด ใน lab นี้ rule จงใจเขียนให้แคบเพื่ออ่านง่าย ส่วนงานจริงมักใช้ rule ที่เข้าใจ framework มากขึ้น และมี allowlist เฉพาะทีม.
 
-## Reflection
+## คำถามทบทวน
 
-- Which risky patterns are common in your stack?
-- What should happen when SAST finds a warning versus an error?
-- How do you prevent teams from ignoring noisy scanner output?
+- Stack ที่คุณใช้มี risky pattern อะไรที่เจอบ่อย?
+- ถ้า SAST เจอ warning เทียบกับ error ควรจัดการต่างกันอย่างไร?
+- จะป้องกันไม่ให้ทีม ignore scanner output ที่ noisy ได้อย่างไร?

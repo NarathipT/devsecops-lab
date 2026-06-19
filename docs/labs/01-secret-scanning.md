@@ -1,49 +1,49 @@
 # Lab 01: Secret Scanning
 
-## Goal
+## เป้าหมาย
 
-Learn how secret scanning prevents API keys, tokens, and credentials from entering git history.
+เรียนรู้ว่า secret scanning ช่วยป้องกัน API key, token และ credential ไม่ให้หลุดเข้า git history ได้อย่างไร.
 
-## Tool
+## เครื่องมือที่ใช้
 
-This lab uses Gitleaks in GitHub Actions. The repository includes `.gitleaks.toml` to allow documented fake placeholders so the baseline starts clean.
+Lab นี้ใช้ Gitleaks ใน GitHub Actions และมีไฟล์ `.gitleaks.toml` สำหรับ allowlist ค่า placeholder ปลอมที่ตั้งใจใส่ไว้ เพื่อให้ baseline pipeline เริ่มต้นแบบใช้งานได้.
 
-## Guided Exercise
+## ขั้นตอนทำตาม
 
-From the repository root, create a temporary file with a fake high-risk pattern:
+จาก repository root ให้สร้างไฟล์ชั่วคราวที่มี pattern คล้าย secret ความเสี่ยงสูง:
 
 ```powershell
 Set-Content -LiteralPath .\tmp-secret.txt -Value 'AWS_SECRET_ACCESS_KEY=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 ```
 
-Run Gitleaks locally if you have it installed:
+ถ้ามี Gitleaks ในเครื่อง ให้รัน:
 
 ```powershell
 gitleaks detect --config .gitleaks.toml --source . --no-git
 ```
 
-If you do not have Gitleaks installed, push the branch and review the `secret-scan` job in GitHub Actions.
+ถ้ายังไม่ได้ติดตั้ง Gitleaks ให้ push branch ขึ้น GitHub แล้วดูผล job `secret-scan` ใน GitHub Actions.
 
-## Expected Result
+## ผลลัพธ์ที่ควรเห็น
 
-Gitleaks should report the temporary fake secret. The documented lab placeholders such as `LAB_ONLY_FAKE_TOKEN_CHANGE_ME` are allowlisted so the baseline pipeline remains usable.
+Gitleaks ควรรายงาน fake secret ในไฟล์ชั่วคราว ส่วน placeholder ที่ document ไว้ เช่น `LAB_ONLY_FAKE_TOKEN_CHANGE_ME` จะถูก allowlist เพื่อให้ baseline pipeline ยังใช้งานได้.
 
 ## Challenge
 
-Remove `tmp-secret.txt`, then create a safer example configuration file that reads secrets from environment variables instead of storing them in source.
+ลบ `tmp-secret.txt` แล้วลองสร้างตัวอย่าง config ที่ปลอดภัยกว่า โดยอ่าน secret จาก environment variable แทนการเก็บไว้ใน source code.
 
-## Fix Explanation
+## แนวทางแก้
 
-Delete the leaked file before committing:
+ลบไฟล์ที่มี secret ก่อน commit:
 
 ```powershell
 Remove-Item -LiteralPath .\tmp-secret.txt
 ```
 
-In real projects, rotate the exposed credential even if the commit is removed. Git history and CI logs can preserve leaked values.
+ในโปรเจกต์จริง ต้อง rotate credential ที่หลุดเสมอ แม้จะลบ commit แล้ว เพราะ git history หรือ CI logs อาจยังเก็บค่านั้นอยู่.
 
-## Reflection
+## คำถามทบทวน
 
-- Which file types should your real repositories block from commits?
-- Who owns credential rotation when a secret scan fails?
-- Should secret scanning run on pull requests, pushes, or both?
+- Repo จริงของคุณควร block ไฟล์ประเภทไหนไม่ให้ commit?
+- ถ้า secret scan fail ใครเป็นเจ้าของการ rotate credential?
+- Secret scanning ควรรันตอน pull request, push หรือทั้งสองอย่าง?
